@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use clap::builder::styling::{AnsiColor, Styles};
 use clap::builder::StyledStr;
-use clap::{Arg, ArgAction, ColorChoice, Command as ClapCommand};
+use clap::{Arg, ArgAction, ColorChoice, Command as ClapCommand, ValueEnum};
 
 use crate::quarto::{QuartoCommand, QuartoSource};
 use crate::runtime::nonempty_env;
@@ -36,6 +36,29 @@ pub(crate) fn root() -> ClapCommand {
         .subcommand(tool_command())
         .subcommand(quickstart_command())
         .subcommand(cache_command())
+        .subcommand(completions_command())
+}
+
+#[derive(Clone, ValueEnum)]
+pub(crate) enum CompletionShell {
+    Bash,
+    Elvish,
+    Fish,
+    Nushell,
+    #[value(name = "powershell")]
+    PowerShell,
+    Zsh,
+}
+
+fn completions_command() -> ClapCommand {
+    ClapCommand::new("completions")
+        .about("Generate shell completions")
+        .arg(
+            Arg::new("shell")
+                .value_name("SHELL")
+                .value_parser(clap::value_parser!(CompletionShell))
+                .required(true),
+        )
 }
 
 fn examples_help(body: &'static str) -> StyledStr {

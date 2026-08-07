@@ -53,6 +53,7 @@ rx btw --help
 ir tool run --from btw btw --help
 ir tool install btw
 ir cache dir
+ir completions zsh > ~/.zfunc/_ir
 ```
 
 Bioconductor packages use their bare package names.

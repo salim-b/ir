@@ -225,6 +225,8 @@ fn help_outputs_match_snapshots() {
         ("cache-clean-help", &["cache", "clean", "-h"]),
         ("cache-dir-help", &["cache", "dir", "--help"]),
         ("cache-dir-help", &["cache", "dir", "-h"]),
+        ("completions-help", &["completions", "--help"]),
+        ("completions-help", &["completions", "-h"]),
     ] {
         assert_help_snapshot(name, args);
     }
