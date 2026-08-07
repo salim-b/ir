@@ -144,12 +144,14 @@ fn try_main() -> Result<(), Box<dyn Error>> {
             _ => unreachable!("clap requires a tool subcommand"),
         },
         Some(("cache", matches)) => cache::cmd_cache(matches),
-        Some(("completions", matches)) => completions::cmd_completions(
-            matches
-                .get_one("shell")
-                .expect("clap requires a completion shell")
-                .clone(),
-        ),
+        Some(("completions", matches)) => Ok(completions::cmd_completions(
+            cli::CompletionShell::parse(
+                matches
+                    .get_one::<String>("shell")
+                    .expect("clap requires a completion shell"),
+            )
+            .expect("clap validates the completion shell"),
+        )),
         _ => Ok(()),
     }
 }

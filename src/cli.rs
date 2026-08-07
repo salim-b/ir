@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use clap::builder::styling::{AnsiColor, Styles};
 use clap::builder::StyledStr;
-use clap::{Arg, ArgAction, ColorChoice, Command as ClapCommand, ValueEnum};
+use clap::{Arg, ArgAction, ColorChoice, Command as ClapCommand};
 
 use crate::quarto::{QuartoCommand, QuartoSource};
 use crate::runtime::nonempty_env;
@@ -39,13 +39,12 @@ pub(crate) fn root() -> ClapCommand {
         .subcommand(completions_command())
 }
 
-#[derive(Clone, ValueEnum)]
+#[derive(Clone, Copy)]
 pub(crate) enum CompletionShell {
     Bash,
     Elvish,
     Fish,
     Nushell,
-    #[value(name = "powershell")]
     PowerShell,
     Zsh,
 }
@@ -56,9 +55,23 @@ fn completions_command() -> ClapCommand {
         .arg(
             Arg::new("shell")
                 .value_name("SHELL")
-                .value_parser(clap::value_parser!(CompletionShell))
+                .value_parser(["bash", "elvish", "fish", "nushell", "powershell", "zsh"])
                 .required(true),
         )
+}
+
+impl CompletionShell {
+    pub(crate) fn parse(shell: &str) -> Option<Self> {
+        match shell {
+            "bash" => Some(Self::Bash),
+            "elvish" => Some(Self::Elvish),
+            "fish" => Some(Self::Fish),
+            "nushell" => Some(Self::Nushell),
+            "powershell" => Some(Self::PowerShell),
+            "zsh" => Some(Self::Zsh),
+            _ => None,
+        }
+    }
 }
 
 fn examples_help(body: &'static str) -> StyledStr {
