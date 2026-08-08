@@ -3,7 +3,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use clap::builder::styling::{AnsiColor, Styles};
-use clap::builder::StyledStr;
+use clap::builder::{PossibleValuesParser, StyledStr};
 use clap::{Arg, ArgAction, ColorChoice, Command as ClapCommand};
 
 use crate::quarto::{QuartoCommand, QuartoSource};
@@ -36,6 +36,60 @@ pub(crate) fn root() -> ClapCommand {
         .subcommand(tool_command())
         .subcommand(quickstart_command())
         .subcommand(cache_command())
+        .subcommand(completions_command())
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum CompletionShell {
+    Bash,
+    Elvish,
+    Fish,
+    Nushell,
+    PowerShell,
+    Zsh,
+}
+
+impl CompletionShell {
+    const ALL: [Self; 6] = [
+        Self::Bash,
+        Self::Elvish,
+        Self::Fish,
+        Self::Nushell,
+        Self::PowerShell,
+        Self::Zsh,
+    ];
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Bash => "bash",
+            Self::Elvish => "elvish",
+            Self::Fish => "fish",
+            Self::Nushell => "nushell",
+            Self::PowerShell => "powershell",
+            Self::Zsh => "zsh",
+        }
+    }
+
+    fn names() -> impl Iterator<Item = &'static str> {
+        Self::ALL.into_iter().map(Self::as_str)
+    }
+
+    pub(crate) fn parse(shell: &str) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|candidate| candidate.as_str() == shell)
+    }
+}
+
+fn completions_command() -> ClapCommand {
+    ClapCommand::new("completions")
+        .about("Generate shell completions")
+        .arg(
+            Arg::new("shell")
+                .value_name("SHELL")
+                .value_parser(PossibleValuesParser::new(CompletionShell::names()))
+                .required(true),
+        )
 }
 
 fn examples_help(body: &'static str) -> StyledStr {

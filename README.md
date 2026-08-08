@@ -53,7 +53,11 @@ rx btw --help
 ir tool run --from btw btw --help
 ir tool install btw
 ir cache dir
+ir completions zsh > ~/.zfunc/_ir
 ```
+
+Generate a completion script for your shell with `ir completions <shell>` and
+load it using that shell's normal completion setup.
 
 Bioconductor packages use their bare package names.
 pak selects the Bioconductor release compatible with the selected R.

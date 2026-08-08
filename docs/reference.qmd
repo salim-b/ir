@@ -123,3 +123,9 @@ cli_help("cache", "clean")
 ```{r}
 cli_help("quickstart")
 ```
+
+## `ir completions`
+
+```{r}
+cli_help("completions")
+```
